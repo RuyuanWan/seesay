@@ -53,10 +53,10 @@ Over 1.5 billion people live with hearing loss, including more than a quarter of
 \end{minipage}
 
 \vspace{3pt}\head{How I built it}
-Google's speech recognition writes each word as it is spoken and corrects itself as it hears more. Most pictures are symbols from augmentative and alternative communication (AAC), drawings speech therapists use because anyone can read them at a glance; mine come from ARASAAC~[2], with photos for specific things like Budapest. \textbf{The AI core:} a language model picks the words that carry the meaning, reads them in context (``dumplings'' after ``cooked'' means food), and chooses a symbol or a photo. Visual Captions~[3] showed that AI-suggested visuals can enrich video calls; SeeSay designs them for listeners who have difficulty hearing. The prototype presets pictures for three sentences to test the experience first.
+Google's speech recognition writes each word as it is spoken and corrects itself as it hears more. Most pictures are symbols from augmentative and alternative communication (AAC), drawings speech therapists use because anyone can read them at a glance; mine come from ARASAAC~[2], with photos for specific things like Budapest. \textbf{The AI core:} a language model picks the words that carry the meaning, reads them in context (``dumplings'' after ``cooked'' means food), and chooses a symbol or a photo. The prototype presets pictures for three sentences to test the experience first.
 
 \head{Responsible by design}
-SeeSay records and saves nothing, and the camera and microphone have clear on/off buttons. Each picture is labeled and the caption stays on screen, so a wrong picture is easy to spot. Speech recognition makes more errors for some groups of speakers~[4], so I will test it on accents, dialects, and older voices. SeeSay supports conversation; it is not a medical device.
+SeeSay records and saves nothing, and the camera and microphone have clear on/off buttons. Each picture is labeled and the caption stays on screen, so a wrong picture is easy to spot. Speech recognition makes more errors for some groups of speakers~[3], so I will test it on accents, dialects, and older voices. SeeSay supports conversation; it is not a medical device.
 
 \head{What's next}
 Pictures for any conversation within about a second; English and Mandarin, then dialects; a Zoom add-on and pictures inside the caller's video on WeChat and FaceTime, so the listener installs nothing; and tests with my family and other families. It is affordable: speech recognition is already on every phone, and picking keywords is a small, low-cost AI task.
@@ -67,8 +67,6 @@ Pictures for any conversation within about a second; English and Mandarin, then 
 
 [2] ARASAAC, Government of Aragón. Pictograms by Sergio Palao, CC BY-NC-SA. \href{https://arasaac.org}{arasaac.org}
 
-[3] X. B. Liu et al. Visual Captions: Augmenting verbal communication with on-the-fly visuals. \textit{CHI 2023}.
-
-[4] A. Koenecke et al. Racial disparities in automated speech recognition. \textit{PNAS} 117(14):7684--7689, 2020.\par}
+[3] A. Koenecke et al. Racial disparities in automated speech recognition. \textit{PNAS} 117(14):7684--7689, 2020.\par}
 
 \end{document}
