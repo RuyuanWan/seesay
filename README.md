@@ -1,4 +1,4 @@
-<img src="img/logo.svg" alt="SeeSay logo" width="96">
+<img src="img/logo.png" alt="SeeSay logo" width="160">
 
 # SeeSay
 
