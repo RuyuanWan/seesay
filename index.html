@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SeeSay — live picture captions</title>
+<style>
+/* VOICE: quiet, confident, plain; the person on camera is the hero, the UI steps back
+   IDEA: speech becomes pictures that float above your face on a phone call
+   PICTURE: an iPhone on a soft grey ground, FaceTime-style round buttons, frosted picture cards, a big caption bar
+   COLOUR and TYPE: Apple greys (#f5f5f7 / #1d1d1f), black pills, white frosted glass; system SF Pro
+   LAYOUT: phone left, a calm side column (try saying, type, caption size, recent) right; stacks on narrow screens */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f5f5f7,#000);
+  --card:light-dark(#fff,#1c1c1e);
+  --ink:light-dark(#1d1d1f,#f5f5f7);
+  --ink2:light-dark(#6e6e73,#a1a1a6);
+  --hair:light-dark(#d2d2d7,#38383a);
+  --fill:light-dark(#e8e8ed,#2c2c2e);
+  --accent:light-dark(#0071e3,#2997ff);
+  --pill:light-dark(#1d1d1f,#f5f5f7);
+  --pillink:light-dark(#fff,#1d1d1f);
+  --cap:28px;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","PingFang SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;z-index:99;background:var(--card);padding:8px 14px;border-radius:999px}
+header{max-width:1200px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:21px;letter-spacing:-.02em}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--pill);display:grid;place-items:center;color:var(--pillink);font-style:normal;font-size:14px}
+header .tag{color:var(--ink2);font-size:15px}
+main{max-width:1200px;margin:0 auto;padding:10px 28px 36px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px 40px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+h1.hero{grid-column:1/-1;margin:8px 0 0;font-size:clamp(30px,4vw,48px);line-height:1.06;letter-spacing:-.03em;font-weight:700}
+h1.hero span{color:var(--ink2)}
+
+/* phone */
+.phonewrap{display:flex;flex-direction:column;align-items:center}
+.phone{--h:min(780px,calc(100vh - 200px));height:var(--h);aspect-ratio:9/19.5;max-width:100%;border-radius:calc(var(--h)*.075);padding:calc(var(--h)*.014);background:linear-gradient(145deg,#2c2c2e,#0d0d0f);box-shadow:0 0 0 1.5px #3a3a3c,0 40px 80px -30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08)}
+@media(max-width:900px){.phone{--h:min(720px,calc(100vh - 120px))}}
+.screen{position:relative;width:100%;height:100%;border-radius:calc(var(--h)*.062);overflow:hidden;background:#0b0b0c;container-type:inline-size}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.island{position:absolute;top:2.6cqw;left:50%;transform:translateX(-50%);width:31cqw;height:9cqw;border-radius:99px;background:#000;z-index:5}
+.status{position:absolute;top:3.4cqw;left:9cqw;right:8cqw;display:flex;justify-content:space-between;color:#fff;font-weight:600;font-size:4.2cqw;z-index:5;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.status svg{height:3.6cqw;width:auto;margin-left:1.4cqw;vertical-align:middle;fill:#fff}
+.who{position:absolute;top:15cqw;left:0;right:0;text-align:center;color:#fff;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none}
+.who b{display:block;font-size:5.4cqw;font-weight:600;letter-spacing:-.02em}
+.who span{font-size:3.6cqw;opacity:.8}
+.camoff,.intro{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#f5f5f7;background:radial-gradient(120% 80% at 50% 10%,#3a3a3e 0%,#0b0b0c 75%);padding:8cqw}
+.camoff .av{width:30cqw;height:30cqw;border-radius:50%;background:#636366;display:grid;place-items:center;font-size:9cqw;font-weight:600;margin:0 auto 4cqw}
+.camoff p{margin:0;color:#a1a1a6;font-size:4cqw}
+.intro{z-index:6}
+.intro h2{margin:0 0 3cqw;font-size:6.6cqw;line-height:1.15;letter-spacing:-.02em;font-weight:600}
+.intro p{margin:0 0 7cqw;color:#a1a1a6;font-size:4cqw;line-height:1.4}
+.big{font:inherit;font-weight:600;font-size:17px;border:0;border-radius:999px;padding:14px 30px;min-height:50px;background:#f5f5f7;color:#1d1d1f;cursor:pointer;transition:transform .15s ease}
+.big:hover{transform:scale(1.03)}.big:active{transform:scale(.97)}
+
+/* picture captions */
+.pics{position:absolute;left:4cqw;right:4cqw;top:34cqw;display:flex;justify-content:center;gap:2.6cqw;pointer-events:none;z-index:3}
+.pc{width:29cqw;border-radius:5.4cqw;padding:1.8cqw;background:rgba(255,255,255,.74);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 12px 30px -12px rgba(0,0,0,.5),inset 0 0 0 .5px rgba(255,255,255,.6);color:#1d1d1f;animation:in .5s cubic-bezier(.2,.8,.2,1) both}
+.pc .im{aspect-ratio:1;border-radius:4cqw;overflow:hidden;background:#fff;display:grid;place-items:center}
+.pc .im img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .im img.sym{object-fit:contain;padding:8%}
+.pc .im .emo{font-size:15cqw;line-height:1}
+.pc .im.load{background:linear-gradient(100deg,#ececf0 30%,#f8f8fa 50%,#ececf0 70%) 0 0/300% 100%;animation:shim 1.2s linear infinite}
+.pc .lb{font-weight:600;text-align:center;padding:1.6cqw 1cqw .6cqw;font-size:4.4cqw;line-height:1.15;letter-spacing:-.015em}
+@keyframes in{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes shim{to{background-position:-300% 0}}
+
+/* caption bar */
+.dock{position:absolute;left:3.6cqw;right:3.6cqw;bottom:7cqw;display:flex;flex-direction:column;gap:3.4cqw;z-index:3}
+.pip{position:absolute;right:4cqw;top:82cqw;z-index:4;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;width:25cqw;aspect-ratio:3/4;border-radius:4.4cqw;overflow:hidden;background:radial-gradient(90% 70% at 50% 30%,#ffd9b8,#f2a57a 60%,#d9825a);box-shadow:0 10px 24px -10px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.35);display:grid;place-items:center}
+.pip.drag{cursor:grabbing;box-shadow:0 18px 36px -12px rgba(0,0,0,.7),0 0 0 2px rgba(255,255,255,.7)}
+.pip .face{font-size:17cqw;line-height:1;transform:translateY(-1.5cqw)}
+.pip .nm{position:absolute;left:0;right:0;bottom:1.6cqw;text-align:center;color:#fff;font-size:3cqw;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.capbar{position:relative;border-radius:6cqw;padding:3.4cqw 4.6cqw;background:rgba(20,20,22,.62);-webkit-backdrop-filter:saturate(160%) blur(24px);backdrop-filter:saturate(160%) blur(24px);color:#fff;font-size:var(--cap);line-height:1.22;font-weight:500;letter-spacing:-.015em;text-align:center;z-index:3}
+.capbar .interim{color:rgba(255,255,255,.62)}
+.capbar .hint{color:rgba(255,255,255,.55);font-size:.62em;font-weight:400}
+
+/* FaceTime-style controls */
+.ctrls{display:flex;justify-content:center;gap:7cqw;margin-top:1cqw}
+.rb{position:relative;width:16.5cqw;height:16.5cqw;min-width:52px;min-height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:rgba(60,60,67,.62);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;transition:transform .15s,background .2s}
+.rb:hover{transform:scale(1.05)}.rb:active{transform:scale(.95)}
+.rb svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rb .slash{display:none}
+.rb[aria-pressed=false]{background:#f5f5f7;color:#1d1d1f}
+.rb[aria-pressed=false] .slash{display:inline}
+.rb .dot{position:absolute;top:8%;right:8%;width:22%;height:22%;border-radius:50%;background:#30d158;box-shadow:0 0 0 2px rgba(20,20,22,.6)}
+.rb[aria-pressed=false] .dot{display:none}
+.meta{color:var(--ink2);font-size:13px;min-height:18px;margin-top:14px;text-align:center;max-width:420px}
+
+/* side column */
+aside{display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--card);border-radius:22px;padding:20px}
+.panel h3{margin:0 0 4px;font-size:19px;letter-spacing:-.02em;font-weight:600}
+.panel .sub{margin:0 0 12px;color:var(--ink2);font-size:14px}
+.ex{display:flex;gap:14px;align-items:center;padding:14px;border-radius:16px;background:var(--bg);margin-top:10px;width:100%;text-align:left;font:inherit;color:inherit;border:0;cursor:pointer;transition:background .2s}
+.ex:hover{background:var(--fill)}
+.ex b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pill);color:var(--pillink);display:grid;place-items:center;font-size:14px}
+.ex span{font-size:18px;line-height:1.35;font-weight:500}
+.type{display:flex;margin-top:14px}
+.type input{flex:1;font:inherit;font-size:16px;padding:11px 18px;border-radius:999px;border:1px solid var(--hair);background:var(--bg);color:var(--ink);min-height:44px}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;font:inherit;font-weight:600;border:0;border-radius:9px;padding:6px;min-height:38px;background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--hair);font-size:14px}
+.hist li:first-child{border-top:0}
+.hist .th{display:flex;gap:4px;flex:none}
+.hist .th img,.hist .th .e{width:30px;height:30px;border-radius:8px;object-fit:cover;background:#fff;font-size:20px;line-height:30px;text-align:center}
+.hist .th img.sym{object-fit:contain}
+footer{max-width:1200px;margin:0 auto;padding:0 28px 40px;color:var(--ink2);font-size:12.5px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-contrast:more){.pc{background:#fff}.capbar{background:#000}}
+</style>
+</head>
+<body>
+<a class="skip" href="#examples">Skip to examples</a>
+<header>
+  <div class="logo"><i aria-hidden="true">SS</i>SeeSay</div>
+  <span class="tag">Live picture captions for hard-of-hearing calls</span>
+</header>
+<main>
+  <h1 class="hero">Say it. <span>They see it.</span></h1>
+
+  <section class="phonewrap" aria-label="Video call with picture captions">
+    <div class="phone">
+      <div class="screen" id="screen">
+        <video id="cam" playsinline muted autoplay aria-hidden="true"></video>
+        <div class="camoff" id="camoff"><div><div class="av" aria-hidden="true">You</div><p>Camera is off</p></div></div>
+        <div class="island" aria-hidden="true"></div>
+        <div class="status" aria-hidden="true"><span id="clock">9:41</span><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="#fff" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.5" y="4" width="2" height="4" rx="1" opacity=".5"/></svg></span></div>
+        <div class="who" aria-hidden="true"><b>Ruyuan</b><span>Video call · SeeSay on</span></div>
+        <div class="pics" id="pics" aria-hidden="true"></div>
+        <div class="pip" id="pip" tabindex="0" role="img" aria-label="Grandma's video. Drag it, or use the arrow keys, to move it."><span class="face" aria-hidden="true">👵🏻</span><span class="nm">Grandma</span></div>
+        <div class="dock">
+        <div class="capbar" id="capbar" aria-hidden="true"><span class="hint">Captions appear here</span></div>
+        <div class="ctrls">
+          <button class="rb" id="camBtn" aria-pressed="false" aria-label="Turn camera on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/><path class="slash" d="M3 3l18 18"/></svg>
+          </button>
+          <button class="rb" id="micBtn" aria-pressed="false" aria-label="Turn microphone on">
+            <span class="dot" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path class="slash" d="M3 3l18 18"/></svg>
+          </button>
+        </div>
+        </div>
+        <div class="intro" id="intro">
+          <div>
+            <h2>Start a call with picture captions</h2>
+            <p>Turn on your camera and microphone, then read one of the example sentences.</p>
+            <button class="big" id="startBtn">Start</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="meta" id="meta" role="status"></div>
+    <div class="sr" aria-live="polite" id="srCap"></div>
+  </section>
+
+  <aside>
+    <div class="panel" id="examples">
+      <h3>Try saying</h3>
+      <p class="sub">Read one out loud.</p>
+      <button class="ex" data-say="Last month I went to Budapest for a trip."><b>1</b><span>Last month I went to Budapest for a trip.</span></button>
+      <button class="ex" data-say="I cooked dumplings for dinner today."><b>2</b><span>I cooked dumplings for dinner today.</span></button>
+      <button class="ex" data-say="What did the doctor say?"><b>3</b><span>What did the doctor say?</span></button>
+    </div>
+
+    <div class="panel">
+      <h3>Caption size</h3>
+      <p class="sub">Larger text for easier reading.</p>
+      <div class="seg" role="group" aria-label="Caption size" id="capSeg">
+        <button data-cap="22" aria-pressed="false" aria-label="Small captions" style="font-size:13px">A</button>
+        <button data-cap="28" aria-pressed="true" aria-label="Medium captions" style="font-size:16px">A</button>
+        <button data-cap="36" aria-pressed="false" aria-label="Large captions" style="font-size:20px">A</button>
+      </div>
+    </div>
+
+  </aside>
+</main>
+<footer>Prototype for the Nittany AI Challenge. Demo photos are used for illustration only. Pictographic symbols by Sergio Palao, from ARASAAC (arasaac.org), Government of Aragón, CC BY-NC-SA.</footer>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const meta = m => { $('#meta').textContent = m; };
+
+/* clock in the status bar */
+const tick = () => { const d = new Date(); $('#clock').textContent = (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); };
+tick(); setInterval(tick, 20000);
+
+/* ---------- prepared picture captions: AAC symbol if there is one, else photo, else emoji ---------- */
+const VISUALS = [
+  { g: 1, re: /\blast months?\b/, label: 'Last month', sym: 'calendar', emoji: '📅' },
+  { g: 1, re: /\b(bud+h?a|boo?da|bod+a)[\s-]?pest|budapest|budget pest/, label: 'Budapest', photo: 'budapest', emoji: '🏰' },
+  { g: 2, re: /\bcook(ed|ing|s)?\b/, label: 'Cooked', sym: 'cook', emoji: '🍳' },
+  { g: 2, re: /\bdump(lings?|lin|links?)\b/, label: 'Dumplings', photo: 'dumplings', emoji: '🥟' },
+  { g: 2, re: /\bdinner\b/, label: 'Dinner', sym: 'dinner', emoji: '🍽️' },
+  { g: 3, re: /\bdoct(or|er)s?\b/, label: 'Doctor', sym: 'doctor', photo: 'doctor', emoji: '🩺' },
+  { g: 3, re: /\bdoct(or|er)s? (say|said|says)\b/, label: 'Said?', sym: 'speak', emoji: '💬' }
+];
+const MAX = 3;
+function pick(v) {
+  if (v.sym) return { kind: 'symbol', src: `img/sym-${v.sym}.png` };
+  if (v.photo) return { kind: 'photo', src: `img/${v.photo}.png` };
+  return { kind: 'emoji', emoji: v.emoji };
+}
+function picEl(v, big) {
+  const p = pick(v);
+  if (p.emoji) return el('span', big ? 'emo' : 'e', p.emoji);
+  const img = new Image(); img.src = p.src; img.alt = v.label; if (p.kind === 'symbol') img.className = 'sym';
+  img.onerror = () => img.replaceWith(el('span', big ? 'emo' : 'e', v.emoji));
+  return img;
+}
+
+/* ---------- caption size ---------- */
+function segSelect(group, attr, val) { group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val)))); }
+const setCap = v => { document.documentElement.style.setProperty('--cap', v + 'px'); segSelect($('#capSeg'), 'cap', v); store.set('seesay-cap2', v); };
+setCap(store.get('seesay-cap2') || 28);
+$('#capSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCap(b.dataset.cap); });
+
+/* ---------- one utterance at a time ---------- */
+let shown = [];
+let utterDone = true;
+function clearPics() { $('#pics').replaceChildren(); shown = []; }
+function addPic(v) {
+  const card = el('div', 'pc'); const im = el('div', 'im load');
+  card.append(im, el('div', 'lb', v.label)); $('#pics').append(card);
+  shown.push({ v, card });
+  while (shown.length > MAX) shown.shift().card.remove();
+  setTimeout(() => { im.classList.remove('load'); im.replaceChildren(picEl(v, true)); }, 380);
+}
+let group = 0, quietTimer = 0;
+function update(text, isFinal) {
+  const low = ' ' + text.toLowerCase() + ' ';
+  let hits = VISUALS.map(v => { const m = low.match(v.re); return m ? { v, at: m.index } : null; }).filter(Boolean).sort((a, b) => a.at - b.at);
+  // when sentences run together, only the newest sentence's keywords count
+  if (hits.length) { const g = hits[hits.length - 1].v.g; hits = hits.filter(h => h.v.g === g); }
+  if (hits.length && (utterDone || hits[0].v.g !== group)) { clearPics(); utterDone = false; group = hits[0].v.g; }
+  hits.filter(h => !shown.some(s => s.v === h.v)).forEach(h => addPic(h.v));
+  const words = text.split(/\s+/); const shortText = words.length > 16 ? '… ' + words.slice(-16).join(' ') : text;
+  caption(isFinal ? shortText : '', isFinal ? '' : shortText);
+  if (isFinal) $('#srCap').textContent = text;
+  // a pause ends the sentence: the next keyword starts a fresh set of pictures
+  clearTimeout(quietTimer); quietTimer = setTimeout(() => { utterDone = true; }, isFinal ? 900 : 2500);
+}
+function caption(finalText, interim) {
+  const bar = $('#capbar'); bar.replaceChildren();
+  if (finalText) bar.append(finalText);
+  if (interim) bar.append(el('span', 'interim', interim));
+  if (!finalText && !interim) bar.append(el('span', 'hint', 'Captions appear here'));
+}
+
+/* ---------- camera ---------- */
+const CAM_HELP = {
+  NotAllowedError: 'Camera permission is blocked. Click the camera icon at the right of Chrome’s address bar and choose Allow. On a Mac, also check System Settings › Privacy & Security › Camera › Google Chrome.',
+  NotReadableError: 'Another app is using the camera (Zoom, FaceTime, Photo Booth…). Close it and try again.',
+  NotFoundError: 'No camera was found on this computer.',
+  SecurityError: 'The camera only works on http://localhost or https. Open this page through the local server.'
+};
+let stream = null;
+async function camOn() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'SecurityError';
+  let err = null;
+  for (const c of [{ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } } }, { video: true }]) {
+    try { stream = await navigator.mediaDevices.getUserMedia(c); break; } catch (e) { err = e; if (e.name === 'NotAllowedError' || e.name === 'SecurityError') break; }
+  }
+  if (!stream) return (err && err.name) || 'NotFoundError';
+  const v = $('#cam'); v.srcObject = stream; try { await v.play(); } catch {}
+  setCam(true); return null;
+}
+function camOff() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('#cam').srcObject = null; setCam(false); }
+function setCam(on) { $('#camBtn').setAttribute('aria-pressed', String(on)); $('#camBtn').setAttribute('aria-label', on ? 'Turn camera off' : 'Turn camera on'); $('#camoff').hidden = on; }
+const camMsg = e => CAM_HELP[e] || ('The camera could not start (' + e + ').');
+$('#camBtn').addEventListener('click', async () => {
+  $('#intro').hidden = true;
+  if (stream) { camOff(); meta('Camera off.'); return; }
+  const e = await camOn(); meta(e ? camMsg(e) : 'Camera on.');
+});
+
+/* ---------- microphone + speech recognition ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+function micOn() {
+  if (!SR) { meta('Speech recognition needs Google Chrome. You can still type, or click an example.'); return false; }
+  if (!rec) {
+    rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) { const r = ev.results[i], t = r[0].transcript.trim(); if (t) update(t, r.isFinal); } };
+    rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { micOff(); meta('Microphone permission was declined. Allow it in Chrome’s address bar, or type instead.'); } };
+    rec.onend = () => { if (listening) setTimeout(() => { if (listening) { try { rec.start(); } catch {} } }, 120); };
+  }
+  listening = true; setMic(true);
+  try { rec.start(); } catch {}
+  return true;
+}
+function micOff() { listening = false; setMic(false); if (rec) { try { rec.stop(); } catch {} } }
+function setMic(on) { $('#micBtn').setAttribute('aria-pressed', String(on)); $('#micBtn').setAttribute('aria-label', on ? 'Turn microphone off' : 'Turn microphone on'); }
+$('#micBtn').addEventListener('click', () => {
+  $('#intro').hidden = true;
+  if (listening) { micOff(); meta('Microphone off.'); } else if (micOn()) meta('Listening.');
+});
+
+/* ---------- Grandma's tile: drag it, or move it with the arrow keys ---------- */
+{
+  const pip = $('#pip'), scr = $('#screen');
+  const place = (x, y) => {
+    const W = scr.clientWidth, H = scr.clientHeight, w = pip.offsetWidth, h = pip.offsetHeight, m = 8;
+    pip.style.left = Math.max(m, Math.min(W - w - m, x)) + 'px';
+    pip.style.top = Math.max(m, Math.min(H - h - m, y)) + 'px';
+    pip.style.right = 'auto';
+  };
+  let sx = 0, sy = 0, ox = 0, oy = 0, on = false;
+  pip.addEventListener('pointerdown', e => { on = true; pip.setPointerCapture(e.pointerId); pip.classList.add('drag'); sx = e.clientX; sy = e.clientY; ox = pip.offsetLeft; oy = pip.offsetTop; });
+  pip.addEventListener('pointermove', e => { if (on) place(ox + e.clientX - sx, oy + e.clientY - sy); });
+  const end = () => { on = false; pip.classList.remove('drag'); };
+  pip.addEventListener('pointerup', end); pip.addEventListener('pointercancel', end);
+  pip.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!d) return; e.preventDefault(); const step = e.shiftKey ? 48 : 16;
+    place(pip.offsetLeft + d[0] * step, pip.offsetTop + d[1] * step);
+  });
+}
+
+/* ---------- start ---------- */
+$('#startBtn').addEventListener('click', async () => {
+  $('#startBtn').disabled = true;
+  const e = await camOn();
+  $('#startBtn').disabled = false;
+  $('#intro').hidden = true;
+  const ok = micOn();
+  if (e) meta(camMsg(e)); else if (ok) meta('Listening. Read one of the example sentences.');
+});
+setCam(false); setMic(false);
+
+/* ---------- typed text and example clicks, played word by word ---------- */
+let playing = 0;
+function play(text) {
+  $('#intro').hidden = true;
+  const my = ++playing; const words = text.split(/\s+/); let i = 0;
+  const step = () => { if (my !== playing) return; i++; const part = words.slice(0, i).join(' '); if (i < words.length) { update(part, false); setTimeout(step, 230); } else update(part, true); };
+  step();
+}
+document.querySelectorAll('.ex').forEach(b => b.addEventListener('click', () => play(b.dataset.say)));
+</script>
+</body>
+</html>
