@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SeeSay — live picture captions</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/logo-1024.png">
 <style>
 /* VOICE: quiet, confident, plain; the person on camera is the hero, the UI steps back
    IDEA: speech becomes pictures that float above your face on a phone call
@@ -30,7 +32,7 @@ body{font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Displ
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;z-index:99;background:var(--card);padding:8px 14px;border-radius:999px}
 header{max-width:1200px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;gap:14px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:21px;letter-spacing:-.02em}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--pill);display:grid;place-items:center;color:var(--pillink);font-style:normal;font-size:14px}
+.logo img{width:32px;height:32px;display:block}
 header .tag{color:var(--ink2);font-size:15px}
 main{max-width:1200px;margin:0 auto;padding:10px 28px 36px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px 40px;align-items:start}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
@@ -122,7 +124,7 @@ footer{max-width:1200px;margin:0 auto;padding:0 28px 40px;color:var(--ink2);font
 <body>
 <a class="skip" href="#examples">Skip to examples</a>
 <header>
-  <div class="logo"><i aria-hidden="true">SS</i>SeeSay</div>
+  <div class="logo"><img src="img/logo.svg" alt="" width="32" height="32">SeeSay</div>
   <span class="tag">Live picture captions for hard-of-hearing calls</span>
 </header>
 <main>

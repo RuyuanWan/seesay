@@ -1,3 +1,5 @@
+<img src="img/logo.svg" alt="SeeSay logo" width="96">
+
 # SeeSay
 
 **Live picture captions for hard-of-hearing calls.**
