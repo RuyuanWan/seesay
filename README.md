@@ -22,13 +22,6 @@ When you talk, SeeSay shows your words as large captions and turns the key words
 
 In this prototype the pictures for the three example sentences are chosen in advance, so we could test the experience of real-time picture captions. In the full system, a language model picks the key words and the pictures for any sentence.
 
-## Run it locally
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open http://localhost:8000 in Chrome or Safari.
 
 ## Credits
 
