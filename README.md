@@ -8,6 +8,8 @@ When you talk, SeeSay shows your words as large captions and turns the key words
 
 **Try it:** https://ruyuanwan.github.io/seesay/ (Chrome or Safari; allow camera and microphone)
 
+**One page summary:** [SeeSay-one-page-summary.pdf](SeeSay-one-page-summary.pdf)
+
 ## What the prototype does
 
 - Phone-style video call that runs in the browser, nothing to install.
